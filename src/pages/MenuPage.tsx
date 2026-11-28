@@ -14,22 +14,29 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { useAppStore } from "@/lib/store"
+import { useAppStore, type MenuItem } from "@/lib/store"
 import { menuItemApi } from "@/api/menuitems.api"
+import { sanitizeText } from "@/lib/sanitize"
+
+type MenuItemWithMongoId = MenuItem & { _id?: string }
 
 export function MenuPage() {
   const { tableId } = useParams<{ tableId: string }>()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const outletId = searchParams.get("outletId") || "6a6ad0a2e4e7a85cfca45b7a"
+  const outletId =
+    sanitizeText(searchParams.get("outletId") || "", 64) ||
+    "6a6ad0a2e4e7a85cfca45b7a"
 
   const { cart, addToCart, updateQuantity, setOutletId, setTableId } =
     useAppStore()
 
+  const safeTableId = tableId ? sanitizeText(tableId, 64) : undefined
+
   useEffect(() => {
     if (outletId) setOutletId(outletId)
-    if (tableId) setTableId(tableId)
-  }, [outletId, tableId, setOutletId, setTableId])
+    if (safeTableId) setTableId(safeTableId)
+  }, [outletId, safeTableId, setOutletId, setTableId])
   const [selectedCategory, setSelectedCategory] = useState<string>("All")
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -38,9 +45,9 @@ export function MenuPage() {
     queryFn: () => menuItemApi.list(outletId),
   })
 
-  const menuItems = rawMenuItems.map((item) => ({
+  const menuItems = rawMenuItems.map((item: MenuItemWithMongoId) => ({
     ...item,
-    id: item.id || (item as any)._id,
+    id: item.id || item._id || "",
   }))
 
   const categories = [
@@ -72,7 +79,7 @@ export function MenuPage() {
             variant="ghost"
             size="icon"
             onClick={() => navigate("/")}
-            className="h-9 w-9 rounded-full"
+            className="h-9 w-9 rounded-none"
           >
             <IconArrowLeft size={20} />
           </Button>
@@ -90,7 +97,7 @@ export function MenuPage() {
         </div>
         <Badge
           variant="outline"
-          className="rounded-full border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary"
+          className="rounded-none border-primary/20 bg-primary/5 px-2.5 py-1 text-xs font-medium text-primary"
         >
           Active Table
         </Badge>
@@ -107,7 +114,7 @@ export function MenuPage() {
             placeholder="Search food, drinks..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="rounded-xl border-muted-foreground/20 bg-muted/30 pl-10 focus-visible:ring-1 focus-visible:ring-primary/50"
+            className="rounded-none border-muted-foreground/20 bg-muted/30 pl-10 focus-visible:ring-1 focus-visible:ring-primary/50"
           />
         </div>
 
@@ -117,7 +124,7 @@ export function MenuPage() {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
+              className={`rounded-none px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                 selectedCategory === cat
                   ? "scale-[1.02] bg-primary text-primary-foreground shadow-sm"
                   : "border border-border bg-secondary/70 text-secondary-foreground hover:bg-secondary"
@@ -207,11 +214,11 @@ export function MenuPage() {
                     ₹{item.price.toFixed(2)}
                   </span>
                   {inCart ? (
-                    <div className="flex items-center rounded-xl border border-primary/20 bg-primary/5 p-0.5 shadow-sm">
+                    <div className="flex items-center rounded-none border border-primary/20 bg-primary/5 p-0.5 shadow-sm">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="animate-fade-in h-7 w-7 rounded-lg text-primary hover:bg-primary/10 active:scale-95"
+                        className="animate-fade-in h-7 w-7 rounded-none text-primary hover:bg-primary/10 active:scale-95"
                         onClick={() =>
                           updateQuantity(item.id, inCart.quantity - 1)
                         }
@@ -224,7 +231,7 @@ export function MenuPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="animate-fade-in h-7 w-7 rounded-lg text-primary hover:bg-primary/10 active:scale-95"
+                        className="animate-fade-in h-7 w-7 rounded-none text-primary hover:bg-primary/10 active:scale-95"
                         onClick={() =>
                           updateQuantity(item.id, inCart.quantity + 1)
                         }
@@ -236,7 +243,7 @@ export function MenuPage() {
                     <Button
                       onClick={() => addToCart(item)}
                       size="sm"
-                      className="h-8 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:bg-primary/95 active:scale-[0.98]"
+                      className="h-8 rounded-none bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:scale-[1.02] hover:bg-primary/95 active:scale-[0.98]"
                     >
                       Add <IconPlus size={12} className="ml-1" />
                     </Button>
@@ -253,10 +260,10 @@ export function MenuPage() {
         <div className="animate-slide-up fixed right-0 bottom-16 left-0 z-20 mx-auto max-w-md border-t border-border/80 bg-background/90 p-4 backdrop-blur-md">
           <Button
             onClick={() => navigate("/checkout")}
-            className="flex w-full justify-between rounded-xl bg-primary px-5 py-6 font-semibold text-primary-foreground shadow-lg transition-all hover:bg-primary/95 hover:opacity-95 active:scale-[0.99]"
+            className="flex w-full justify-between rounded-none bg-primary px-5 py-6 font-semibold text-primary-foreground shadow-lg transition-all hover:bg-primary/95 hover:opacity-95 active:scale-[0.99]"
           >
             <div className="flex items-center gap-2.5">
-              <span className="flex items-center gap-1 rounded-lg bg-white/20 px-2 py-0.5 text-xs font-bold">
+              <span className="flex items-center gap-1 rounded-none bg-white/20 px-2 py-0.5 text-xs font-bold">
                 <IconShoppingBag size={12} /> {cartCount}
               </span>
               <span>View Cart</span>

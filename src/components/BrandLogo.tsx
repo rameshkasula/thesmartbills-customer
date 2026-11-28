@@ -1,13 +1,28 @@
-import { IconBuildingStore } from "@tabler/icons-react"
+import { Link } from "react-router-dom"
 
-export function BrandLogo() {
+interface BrandLogoProps {
+  className?: string
+  textSize?: string
+}
+
+export function BrandLogo({
+  className = "",
+  textSize = "text-lg",
+}: BrandLogoProps) {
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20">
-        <IconBuildingStore className="size-5" />
-      </div>
-      <span className="font-heading text-lg font-black tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
-        The Smart Bills
+    <Link to="/" className={`group flex items-center gap-2.5 ${className}`}>
+      <span className={`${textSize} font-bold tracking-tight text-foreground`}>
+        TheSmart<span className="text-primary">Bills</span>
+      </span>
+    </Link>
+  )
+}
+
+export function BrandLogoSmall() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="text-md font-bold tracking-tight text-foreground">
+        TheSmart<span className="text-primary">Bills</span>
       </span>
     </div>
   )

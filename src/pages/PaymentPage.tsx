@@ -57,7 +57,7 @@ export function PaymentPage() {
     <div className="flex flex-col min-h-screen pb-12 bg-background">
       {/* Header */}
       <div className="sticky top-0 bg-background/95 backdrop-blur-md border-b border-border/80 z-20 p-4 flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/checkout")} className="h-9 w-9 rounded-full">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/checkout")} className="h-9 w-9 rounded-none">
           <IconChevronLeft size={20} />
         </Button>
         <div>
@@ -72,7 +72,7 @@ export function PaymentPage() {
           <button
             type="button"
             onClick={() => setPaymentMethod("card")}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-none border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
               paymentMethod === "card" 
                 ? "border-primary bg-primary/5 text-primary scale-[1.02] shadow-sm" 
                 : "border-border hover:bg-secondary/50 text-muted-foreground"
@@ -84,7 +84,7 @@ export function PaymentPage() {
           <button
             type="button"
             onClick={() => setPaymentMethod("upi")}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-none border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
               paymentMethod === "upi" 
                 ? "border-primary bg-primary/5 text-primary scale-[1.02] shadow-sm" 
                 : "border-border hover:bg-secondary/50 text-muted-foreground"
@@ -96,7 +96,7 @@ export function PaymentPage() {
           <button
             type="button"
             onClick={() => setPaymentMethod("cash")}
-            className={`flex flex-col items-center justify-center p-3.5 rounded-xl border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
+            className={`flex flex-col items-center justify-center p-3.5 rounded-none border text-xs font-semibold gap-2 transition-all duration-200 cursor-pointer ${
               paymentMethod === "cash" 
                 ? "border-primary bg-primary/5 text-primary scale-[1.02] shadow-sm" 
                 : "border-border hover:bg-secondary/50 text-muted-foreground"
@@ -133,7 +133,7 @@ export function PaymentPage() {
                       placeholder="4111 2222 3333 4444" 
                       value={cardNumber}
                       onChange={(e) => setCardNumber(e.target.value)}
-                      className="rounded-xl font-mono focus-visible:ring-1 focus-visible:ring-primary/50"
+                      className="rounded-none font-mono focus-visible:ring-1 focus-visible:ring-primary/50"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -145,7 +145,7 @@ export function PaymentPage() {
                         placeholder="MM/YY" 
                         value={expiry}
                         onChange={(e) => setExpiry(e.target.value)}
-                        className="rounded-xl text-center focus-visible:ring-1 focus-visible:ring-primary/50"
+                        className="rounded-none text-center focus-visible:ring-1 focus-visible:ring-primary/50"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -158,7 +158,7 @@ export function PaymentPage() {
                         maxLength={3}
                         value={cvv}
                         onChange={(e) => setCvv(e.target.value)}
-                        className="rounded-xl text-center focus-visible:ring-1 focus-visible:ring-primary/50"
+                        className="rounded-none text-center focus-visible:ring-1 focus-visible:ring-primary/50"
                       />
                     </div>
                   </div>
@@ -166,10 +166,10 @@ export function PaymentPage() {
               )}
 
               {paymentMethod === "upi" && (
-                <div className="flex flex-col items-center justify-center p-6 border border-dashed border-border/80 rounded-xl bg-muted/15 gap-4">
-                  <div className="w-36 h-36 bg-white dark:bg-zinc-950 flex flex-col items-center justify-center rounded-xl border border-primary/10 shadow-sm relative p-2.5">
+                <div className="flex flex-col items-center justify-center p-6 border border-dashed border-border/80 rounded-none bg-muted/15 gap-4">
+                  <div className="w-36 h-36 bg-white dark:bg-zinc-950 flex flex-col items-center justify-center rounded-none border border-primary/10 shadow-sm relative p-2.5">
                     <IconQrcode className="w-full h-full text-zinc-800 dark:text-zinc-100" />
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/5 rounded-xl pointer-events-none" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/5 rounded-none pointer-events-none" />
                   </div>
                   <p className="text-xs text-muted-foreground text-center max-w-[220px] leading-normal">
                     Scan this dynamic QR code with any UPI app (GPay, PhonePe, Paytm).
@@ -178,7 +178,7 @@ export function PaymentPage() {
               )}
 
               {paymentMethod === "cash" && (
-                <div className="p-4 border border-primary/20 rounded-xl bg-primary/5 text-primary text-xs leading-relaxed font-medium">
+                <div className="p-4 border border-primary/20 rounded-none bg-primary/5 text-primary text-xs leading-relaxed font-medium">
                   We'll send the details straight to the kitchen. You can pay counter staff using card or cash when leaving the restaurant.
                 </div>
               )}
@@ -186,7 +186,7 @@ export function PaymentPage() {
               <Button 
                 type="submit" 
                 disabled={paymentMutation.isPending}
-                className="w-full mt-4 bg-primary hover:bg-primary/95 text-primary-foreground rounded-xl py-6 shadow-md transition-all active:scale-[0.98]"
+                className="w-full mt-4 bg-primary hover:bg-primary/95 text-primary-foreground rounded-none py-6 shadow-md transition-all active:scale-[0.98]"
               >
                 {paymentMutation.isPending ? (
                   <>

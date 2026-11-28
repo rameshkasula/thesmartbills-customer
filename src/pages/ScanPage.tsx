@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import { useAppStore } from "@/lib/store"
 import { APP_PATHS } from "@/config/paths"
+import { sanitizeText } from "@/lib/sanitize"
 
 export function ScanPage() {
   const navigate = useNavigate()
@@ -24,20 +25,24 @@ export function ScanPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const tableIdParam = params.get("tableId")
-    const outletIdParam = params.get("outletId")
+    const tableIdParam = sanitizeText(params.get("tableId") || "", 64)
+    const outletIdParam = sanitizeText(params.get("outletId") || "", 64)
     if (tableIdParam && outletIdParam) {
       setTableId(tableIdParam)
       setOutletId(outletIdParam)
-      navigate(`${APP_PATHS.MENU_ITEMS}/${tableIdParam}?outletId=${outletIdParam}`, { replace: true })
+      navigate(
+        `${APP_PATHS.MENU_ITEMS}/${encodeURIComponent(tableIdParam)}?outletId=${encodeURIComponent(outletIdParam)}`,
+        { replace: true }
+      )
     }
   }, [navigate, setTableId, setOutletId])
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (tableInput.trim()) {
-      setTableId(tableInput.trim())
-      navigate(`${APP_PATHS.MENU_ITEMS}/${tableInput.trim()}`)
+    const cleanTable = sanitizeText(tableInput, 64)
+    if (cleanTable) {
+      setTableId(cleanTable)
+      navigate(`${APP_PATHS.MENU_ITEMS}/${encodeURIComponent(cleanTable)}`)
     }
   }
 
@@ -69,7 +74,7 @@ export function ScanPage() {
           <div className="mb-4 flex items-center justify-center">
             <Badge
               variant="outline"
-              className="gap-1.5 px-3 py-1 text-xs font-semibold border-primary/20 text-primary bg-primary/5 rounded-full"
+              className="gap-1.5 rounded-none border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary"
             >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
@@ -78,16 +83,17 @@ export function ScanPage() {
               Now Ordering — Live Dining
             </Badge>
           </div>
-          
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 shadow-sm shadow-primary/10">
+
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-none bg-primary/10 text-primary shadow-sm shadow-primary/10 dark:bg-primary/20">
             <IconQrcode size={30} />
           </div>
-          
+
           <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Welcome to{" "}
             <span
               style={{
-                background: "linear-gradient(135deg, var(--color-primary), var(--color-chart-1))",
+                background:
+                  "linear-gradient(135deg, var(--color-primary), var(--color-chart-1))",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -96,24 +102,28 @@ export function ScanPage() {
               Dine & Pay
             </span>
           </h1>
-          <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
-            Scan the table QR code to view our premium digital menu and order delicious food instantly.
+          <p className="mx-auto max-w-xs text-xs leading-relaxed text-muted-foreground">
+            Scan the table QR code to view our premium digital menu and order
+            delicious food instantly.
           </p>
         </div>
 
         {isScanning ? (
-          <Card className="overflow-hidden border-border/80 shadow-lg bg-muted/20">
+          <Card className="overflow-hidden rounded-none border-border/80 bg-muted/20 shadow-lg">
             <CardContent className="flex flex-col items-center justify-center space-y-6 pt-6">
-              <div className="relative flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-primary bg-black/5 dark:bg-white/5">
+              <div className="relative flex h-40 w-40 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-primary bg-black/5 dark:bg-white/5">
                 <div className="absolute top-0 left-0 h-1 w-full animate-bounce bg-primary" />
-                <IconCamera size={40} className="animate-pulse text-primary/80" />
+                <IconCamera
+                  size={40}
+                  className="animate-pulse text-primary/80"
+                />
               </div>
               <div className="w-full max-w-xs space-y-2">
                 <div className="flex justify-between text-xs font-medium text-muted-foreground">
                   <span>Accessing Camera...</span>
                   <span>{scanProgress}%</span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div className="h-1.5 w-full overflow-hidden rounded-none bg-secondary">
                   <div
                     className="h-full bg-primary transition-all duration-150"
                     style={{ width: `${scanProgress}%` }}
@@ -124,17 +134,20 @@ export function ScanPage() {
           </Card>
         ) : (
           <div className="space-y-6">
-            <Card className="border border-border/60 shadow-md">
+            <Card className="rounded-none border border-border/60 shadow-md">
               <CardHeader className="pb-4">
-                <CardTitle className="text-base font-bold">Simulate QR Scan</CardTitle>
+                <CardTitle className="text-base font-bold">
+                  Simulate QR Scan
+                </CardTitle>
                 <CardDescription className="text-xs">
-                  Click to simulate your phone's camera scanning the table QR.
+                  Click to simulate your phone&apos;s camera scanning the table
+                  QR.
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">
                 <Button
                   onClick={handleSimulateScan}
-                  className="w-full rounded-xl bg-primary py-6 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/95 active:scale-[0.98] cursor-pointer"
+                  className="w-full cursor-pointer rounded-none bg-primary py-6 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/95 active:scale-[0.98]"
                 >
                   <IconCamera className="mr-2" size={18} />
                   Scan Table QR
@@ -144,7 +157,7 @@ export function ScanPage() {
 
             <div className="relative flex items-center justify-center py-1">
               <div className="flex-grow border-t border-border"></div>
-              <span className="mx-4 flex-shrink text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+              <span className="mx-4 flex-shrink text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                 Or Enter Table ID
               </span>
               <div className="flex-grow border-t border-border"></div>
@@ -156,11 +169,11 @@ export function ScanPage() {
                 placeholder="e.g., Table-5"
                 value={tableInput}
                 onChange={(e) => setTableInput(e.target.value)}
-                className="flex-1 rounded-xl bg-muted/20 border-muted-foreground/20 focus-visible:ring-1 focus-visible:ring-primary/50"
+                className="flex-1 rounded-none border-muted-foreground/20 bg-muted/20 focus-visible:ring-1 focus-visible:ring-primary/50"
               />
               <Button
                 type="submit"
-                className="rounded-xl bg-foreground text-background px-5 hover:bg-foreground/90 transition-all active:scale-[0.97]"
+                className="rounded-none bg-foreground px-5 text-background transition-all hover:bg-foreground/90 active:scale-[0.97]"
               >
                 Go <IconChevronRight size={16} className="ml-1" />
               </Button>

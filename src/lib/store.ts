@@ -72,7 +72,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const r = await axiosInstance.get<User>("/customer/profile")
       set({ user: r.data })
-    } catch (e) {
+    } catch {
       set({ user: null })
       eraseCookie("tsb_customer_token")
     }

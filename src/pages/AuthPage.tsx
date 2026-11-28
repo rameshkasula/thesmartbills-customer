@@ -19,6 +19,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAppStore } from "@/lib/store"
 import { authApi } from "@/api/auth.api"
 import { setCookie } from "@/lib/cookies"
+import {
+  getApiErrorMessage,
+  sanitizeRedirectPath,
+  sanitizeText,
+} from "@/lib/sanitize"
 
 // Zod schemas
 const loginSchema = z.object({
@@ -51,10 +56,9 @@ export function AuthPage() {
   const [apiSuccess, setApiSuccess] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
-  // Redirect path
-  const from = (location.state as any)?.from && (location.state as any).from !== "/auth"
-    ? (location.state as any).from
-    : "/"
+  // Redirect path (validated to internal relative paths only)
+  const locationState = location.state as { from?: unknown } | null
+  const from = sanitizeRedirectPath(locationState?.from, "/")
 
   // React Hook Forms
   const {
@@ -86,47 +90,56 @@ export function AuthPage() {
 
   // Handlers
   const onSendOtp = async (data: LoginFormValues) => {
+    const cleanEmail = sanitizeText(data.email, 254).toLowerCase()
     setIsLoading(true)
     setApiError(null)
     setApiSuccess(null)
     try {
-      await authApi.sendOtp(data.email)
-      setActiveEmail(data.email)
-      setApiSuccess(`Verification OTP sent to ${data.email}`)
+      await authApi.sendOtp(cleanEmail)
+      setActiveEmail(cleanEmail)
+      setApiSuccess(`Verification OTP sent to ${cleanEmail}`)
       setStep("verify")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message || "Failed to send OTP. Please try again.")
+    } catch (err: unknown) {
+      setApiError(
+        getApiErrorMessage(err, "Failed to send OTP. Please try again.")
+      )
     } finally {
       setIsLoading(false)
     }
   }
 
   const onRegister = async (data: RegisterFormValues) => {
+    const cleanName = sanitizeText(data.name, 100)
+    const cleanEmail = sanitizeText(data.email, 254).toLowerCase()
+    const cleanPhone = data.phone ? sanitizeText(data.phone, 20) : undefined
     setIsLoading(true)
     setApiError(null)
     setApiSuccess(null)
     try {
       await authApi.register({
-        name: data.name,
-        email: data.email,
-        phone: data.phone || undefined,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone || undefined,
       })
-      await authApi.sendOtp(data.email)
-      setActiveEmail(data.email)
+      await authApi.sendOtp(cleanEmail)
+      setActiveEmail(cleanEmail)
       setApiSuccess("Registration successful! OTP sent to your email.")
       setStep("verify")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message || "Registration failed. Please try again.")
+    } catch (err: unknown) {
+      setApiError(
+        getApiErrorMessage(err, "Registration failed. Please try again.")
+      )
     } finally {
       setIsLoading(false)
     }
   }
 
   const onVerifyOtp = async (data: OtpFormValues) => {
+    const cleanCode = sanitizeText(data.code, 6)
     setIsLoading(true)
     setApiError(null)
     try {
-      const response = await authApi.verifyOtp(activeEmail, data.code)
+      const response = await authApi.verifyOtp(activeEmail, cleanCode)
       setCookie("tsb_customer_token", response.accessToken, 7)
       setUser({
         id: response.customer.id,
@@ -138,8 +151,10 @@ export function AuthPage() {
       setTimeout(() => {
         navigate(from)
       }, 1000)
-    } catch (err: any) {
-      setApiError(err.response?.data?.message || "Invalid OTP. Please check and try again.")
+    } catch (err: unknown) {
+      setApiError(
+        getApiErrorMessage(err, "Invalid OTP. Please check and try again.")
+      )
     } finally {
       setIsLoading(false)
     }
@@ -178,14 +193,14 @@ export function AuthPage() {
           <CardContent className="space-y-4">
             {/* Notifications */}
             {apiError && (
-              <div className="flex items-center gap-2 p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-xl animate-fade-in">
+              <div className="flex items-center gap-2 p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-none animate-fade-in">
                 <IconAlertCircle size={16} className="shrink-0" />
                 <span>{apiError}</span>
               </div>
             )}
             
             {apiSuccess && (
-              <div className="flex items-center gap-2 p-3 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-xl animate-fade-in">
+              <div className="flex items-center gap-2 p-3 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-none animate-fade-in">
                 <IconCheck size={16} className="shrink-0" />
                 <span>{apiSuccess}</span>
               </div>
@@ -195,13 +210,13 @@ export function AuthPage() {
             {step === "request" && (
               <>
                 {/* Tabs */}
-                <div className="grid grid-cols-2 bg-secondary p-1 rounded-xl gap-1 mb-2">
+                <div className="grid grid-cols-2 bg-secondary p-1 rounded-none gap-1 mb-2">
                   <button
                     onClick={() => {
                       setAuthMode("login")
                       setApiError(null)
                     }}
-                    className={`py-2 text-xs font-semibold rounded-lg transition-all ${
+                    className={`py-2 text-xs font-semibold rounded-none transition-all ${
                       authMode === "login" 
                         ? "bg-background text-foreground shadow-sm" 
                         : "text-muted-foreground hover:text-foreground cursor-pointer animate-fade-in"
@@ -214,7 +229,7 @@ export function AuthPage() {
                       setAuthMode("register")
                       setApiError(null)
                     }}
-                    className={`py-2 text-xs font-semibold rounded-lg transition-all ${
+                    className={`py-2 text-xs font-semibold rounded-none transition-all ${
                       authMode === "register" 
                         ? "bg-background text-foreground shadow-sm" 
                         : "text-muted-foreground hover:text-foreground cursor-pointer animate-fade-in"
@@ -234,7 +249,7 @@ export function AuthPage() {
                           id="email"
                           type="email"
                           placeholder="your.email@example.com"
-                          className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
+                          className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
                           disabled={isLoading}
                           {...registerLogin("email")}
                         />
@@ -247,7 +262,7 @@ export function AuthPage() {
                     <Button 
                       type="submit" 
                       disabled={isLoading} 
-                      className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-xl shadow-md cursor-pointer active:scale-[0.98]"
+                      className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-none shadow-md cursor-pointer active:scale-[0.98]"
                     >
                       {isLoading ? "Sending OTP..." : "Get OTP Code"}
                     </Button>
@@ -261,7 +276,7 @@ export function AuthPage() {
                         <Input
                           id="regName"
                           placeholder="e.g. John Doe"
-                          className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
+                          className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
                           disabled={isLoading}
                           {...registerReg("name")}
                         />
@@ -279,7 +294,7 @@ export function AuthPage() {
                           id="regEmail"
                           type="email"
                           placeholder="your.email@example.com"
-                          className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
+                          className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
                           disabled={isLoading}
                           {...registerReg("email")}
                         />
@@ -296,7 +311,7 @@ export function AuthPage() {
                         <Input
                           id="regPhone"
                           placeholder="e.g. +91 9876543210"
-                          className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
+                          className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
                           disabled={isLoading}
                           {...registerReg("phone")}
                         />
@@ -309,7 +324,7 @@ export function AuthPage() {
                     <Button 
                       type="submit" 
                       disabled={isLoading} 
-                      className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-xl shadow-md cursor-pointer active:scale-[0.98]"
+                      className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-none shadow-md cursor-pointer active:scale-[0.98]"
                     >
                       {isLoading ? "Creating account..." : "Sign Up & Get OTP"}
                     </Button>
@@ -329,7 +344,7 @@ export function AuthPage() {
                       id="otpCode"
                       placeholder="e.g. 123456"
                       maxLength={6}
-                      className="pl-10 text-center tracking-widest font-bold text-lg rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
+                      className="pl-10 text-center tracking-widest font-bold text-lg rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50"
                       disabled={isLoading}
                       {...registerOtp("code")}
                     />
@@ -342,7 +357,7 @@ export function AuthPage() {
                 <Button 
                   type="submit" 
                   disabled={isLoading} 
-                  className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-xl shadow-md cursor-pointer active:scale-[0.98]"
+                  className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-5 rounded-none shadow-md cursor-pointer active:scale-[0.98]"
                 >
                   {isLoading ? "Verifying..." : "Verify & Log In"}
                 </Button>

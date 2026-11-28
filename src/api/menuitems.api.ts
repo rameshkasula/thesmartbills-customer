@@ -13,7 +13,7 @@ export interface CreateMenuItemDto {
   isVeg?: boolean
 }
 
-export interface UpdateMenuItemDto extends Partial<CreateMenuItemDto> {}
+export type UpdateMenuItemDto = Partial<CreateMenuItemDto>
 
 export const menuItemApi = {
   list: (outletId?: string, includeDeleted = false) => {
@@ -28,15 +28,21 @@ export const menuItemApi = {
   create: (data: CreateMenuItemDto) =>
     axiosInstance.post<MenuItem>("/menu-item", data).then((r) => r.data),
   update: (id: string, data: UpdateMenuItemDto) =>
-    axiosInstance.patch<MenuItem>(`/menu-item/${id}`, data).then((r) => r.data),
+    axiosInstance
+      .patch<MenuItem>(`/menu-item/${encodeURIComponent(id)}`, data)
+      .then((r) => r.data),
   updateStatus: (id: string, status: MenuItemStatus) =>
     axiosInstance
-      .patch<MenuItem>(`/menu-item/${id}/status`, { status })
+      .patch<MenuItem>(`/menu-item/${encodeURIComponent(id)}/status`, {
+        status,
+      })
       .then((r) => r.data),
   delete: (id: string) =>
-    axiosInstance.delete(`/menu-item/${id}`).then((r) => r.data),
+    axiosInstance
+      .delete(`/menu-item/${encodeURIComponent(id)}`)
+      .then((r) => r.data),
   restore: (id: string) =>
     axiosInstance
-      .post<MenuItem>(`/menu-item/${id}/restore`)
+      .post<MenuItem>(`/menu-item/${encodeURIComponent(id)}/restore`)
       .then((r) => r.data),
 }

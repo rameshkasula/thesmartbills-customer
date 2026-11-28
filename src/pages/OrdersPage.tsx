@@ -17,7 +17,7 @@ export function OrdersPage() {
     <div className="flex flex-col min-h-screen pb-20 bg-background">
       {/* Header */}
       <div className="sticky top-0 bg-background/95 backdrop-blur-md border-b border-border/80 z-20 p-4 flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={handleBack} className="h-9 w-9 rounded-full">
+        <Button variant="ghost" size="icon" onClick={handleBack} className="h-9 w-9 rounded-none">
           <IconChevronLeft size={20} />
         </Button>
         <div>

@@ -22,6 +22,7 @@ import { useAppStore } from "@/lib/store"
 import { profileApi } from "@/api/profile.api"
 import { authApi } from "@/api/auth.api"
 import { eraseCookie } from "@/lib/cookies"
+import { getApiErrorMessage, sanitizeText } from "@/lib/sanitize"
 import {
   Dialog,
   DialogContent,
@@ -70,13 +71,15 @@ export function ProfilePage() {
 
   const onUpdateProfile = async (data: ProfileFormValues) => {
     if (!user) return
+    const cleanName = sanitizeText(data.name, 100)
+    const cleanPhone = data.phone ? sanitizeText(data.phone, 20) : undefined
     setIsLoading(true)
     setApiError(null)
     setApiSuccess(null)
     try {
       const updated = await profileApi.updateProfile({
-        name: data.name,
-        phone: data.phone || undefined,
+        name: cleanName,
+        phone: cleanPhone || undefined,
       })
       setUser({
         ...user,
@@ -84,8 +87,10 @@ export function ProfilePage() {
         phone: updated.phone,
       })
       setApiSuccess("Profile updated successfully!")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message || "Failed to update profile. Please try again.")
+    } catch (err: unknown) {
+      setApiError(
+        getApiErrorMessage(err, "Failed to update profile. Please try again.")
+      )
     } finally {
       setIsLoading(false)
     }
@@ -112,8 +117,10 @@ export function ProfilePage() {
       setUser(null)
       setShowDeleteDialog(false)
       navigate("/")
-    } catch (err: any) {
-      setApiError(err.response?.data?.message || "Failed to delete account. Please try again.")
+    } catch (err: unknown) {
+      setApiError(
+        getApiErrorMessage(err, "Failed to delete account. Please try again.")
+      )
       setShowDeleteDialog(false)
     } finally {
       setIsLoading(false)
@@ -124,7 +131,7 @@ export function ProfilePage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[75vh] p-4 text-center">
         <div className="space-y-4 max-w-xs">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+          <div className="mx-auto w-14 h-14 rounded-none bg-primary/10 flex items-center justify-center text-primary">
             <IconLock size={26} />
           </div>
           <h2 className="text-xl font-bold font-heading">Access Denied</h2>
@@ -133,7 +140,7 @@ export function ProfilePage() {
           </p>
           <Button 
             onClick={() => navigate("/auth", { state: { from: location.pathname + location.search } })} 
-            className="w-full bg-primary hover:bg-primary/95 text-white rounded-xl py-5 shadow-md cursor-pointer"
+            className="w-full bg-primary hover:bg-primary/95 text-white rounded-none py-5 shadow-md cursor-pointer"
           >
             Go to Login
           </Button>
@@ -146,7 +153,7 @@ export function ProfilePage() {
     <div className="flex flex-col min-h-screen pb-16 bg-background">
       {/* Header */}
       <div className="sticky top-0 bg-background/95 backdrop-blur-md border-b border-border/85 z-20 p-4 flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-9 w-9 rounded-full">
+        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-9 w-9 rounded-none">
           <IconChevronLeft size={20} />
         </Button>
         <div>
@@ -158,14 +165,14 @@ export function ProfilePage() {
       <div className="p-4 space-y-6 max-w-md mx-auto w-full">
         {/* Info Alerts */}
         {apiError && (
-          <div className="flex items-center gap-2 p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-xl">
+          <div className="flex items-center gap-2 p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-none">
             <IconAlertTriangle size={16} className="shrink-0" />
             <span>{apiError}</span>
           </div>
         )}
         
         {apiSuccess && (
-          <div className="flex items-center gap-2 p-3 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-xl">
+          <div className="flex items-center gap-2 p-3 text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-none">
             <IconCheck size={16} className="shrink-0" />
             <span>{apiSuccess}</span>
           </div>
@@ -187,7 +194,7 @@ export function ProfilePage() {
                     type="email"
                     disabled
                     value={user.email || ""}
-                    className="pl-10 rounded-xl bg-muted/30 border-border/60 cursor-not-allowed text-xs"
+                    className="pl-10 rounded-none bg-muted/30 border-border/60 cursor-not-allowed text-xs"
                   />
                 </div>
                 <p className="text-[10px] text-muted-foreground pl-1">Email address cannot be changed.</p>
@@ -201,7 +208,7 @@ export function ProfilePage() {
                     id="name"
                     placeholder="John Doe"
                     disabled={isLoading}
-                    className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50 text-xs"
+                    className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50 text-xs"
                     {...register("name")}
                   />
                 </div>
@@ -218,7 +225,7 @@ export function ProfilePage() {
                     id="phone"
                     placeholder="+91 9876543210"
                     disabled={isLoading}
-                    className="pl-10 rounded-xl bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50 text-xs"
+                    className="pl-10 rounded-none bg-muted/10 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/50 text-xs"
                     {...register("phone")}
                   />
                 </div>
@@ -230,7 +237,7 @@ export function ProfilePage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-4 rounded-xl shadow-sm text-xs cursor-pointer"
+                className="w-full bg-primary hover:bg-primary/95 text-white font-semibold py-4 rounded-none shadow-sm text-xs cursor-pointer"
               >
                 {isLoading ? "Saving..." : "Save Changes"}
               </Button>
@@ -244,7 +251,7 @@ export function ProfilePage() {
             variant="outline" 
             onClick={handleLogout}
             disabled={isLoading}
-            className="w-full border-border/85 hover:bg-muted text-muted-foreground hover:text-foreground font-semibold py-4 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+            className="w-full border-border/85 hover:bg-muted text-muted-foreground hover:text-foreground font-semibold py-4 rounded-none text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
           >
             <IconLogout size={16} />
             Sign Out
@@ -262,7 +269,7 @@ export function ProfilePage() {
                 variant="destructive"
                 onClick={() => setShowDeleteDialog(true)}
                 disabled={isLoading}
-                className="w-full py-4 rounded-xl text-xs flex items-center justify-center gap-1.5 font-semibold cursor-pointer shadow-sm"
+                className="w-full py-4 rounded-none text-xs flex items-center justify-center gap-1.5 font-semibold cursor-pointer shadow-sm"
               >
                 <IconTrash size={16} />
                 Delete Account
@@ -274,7 +281,7 @@ export function ProfilePage() {
 
       {/* Delete Confirmation Modal */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="rounded-2xl max-w-sm">
+        <DialogContent className="rounded-none max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-1.5 text-destructive font-bold font-heading">
               <IconAlertTriangle size={18} /> Delete Account?
@@ -288,7 +295,7 @@ export function ProfilePage() {
               variant="outline"
               disabled={isLoading}
               onClick={() => setShowDeleteDialog(false)}
-              className="flex-1 rounded-xl text-xs"
+              className="flex-1 rounded-none text-xs"
             >
               Cancel
             </Button>
@@ -296,7 +303,7 @@ export function ProfilePage() {
               variant="destructive"
               disabled={isLoading}
               onClick={handleDeleteAccount}
-              className="flex-1 rounded-xl text-xs"
+              className="flex-1 rounded-none text-xs"
             >
               {isLoading ? "Deleting..." : "Yes, Delete"}
             </Button>

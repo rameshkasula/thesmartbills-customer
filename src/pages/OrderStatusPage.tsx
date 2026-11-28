@@ -46,7 +46,7 @@ export function OrderStatusPage() {
       <div className="flex flex-col items-center justify-center min-h-[80vh] p-4 text-center bg-background">
         <h2 className="text-xl font-bold font-heading">Order not found</h2>
         <p className="text-muted-foreground text-sm mt-2">We couldn't retrieve this order's status.</p>
-        <Button onClick={() => navigate("/")} className="mt-6 bg-primary hover:bg-primary/95 text-white rounded-xl py-5 shadow-sm px-6">
+        <Button onClick={() => navigate("/")} className="mt-6 bg-primary hover:bg-primary/95 text-white rounded-none py-5 shadow-sm px-6">
           Go back to Scan
         </Button>
       </div>
@@ -148,7 +148,7 @@ export function OrderStatusPage() {
         <div className="space-y-3 pt-2">
           <Button 
             onClick={() => navigate(`/menuitems/${order.tableId}`)}
-            className="w-full py-6 bg-primary hover:bg-primary/95 text-primary-foreground rounded-xl font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
+            className="w-full py-6 bg-primary hover:bg-primary/95 text-primary-foreground rounded-none font-semibold flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98]"
           >
             <IconChefHat size={18} />
             <span>Order More Dishes</span>
@@ -158,7 +158,7 @@ export function OrderStatusPage() {
           <Button 
             variant="outline"
             onClick={() => navigate("/")}
-            className="w-full py-6 rounded-xl border-border/80 font-semibold flex items-center justify-center gap-2 hover:bg-secondary/40 transition-all active:scale-[0.98]"
+            className="w-full py-6 rounded-none border-border/80 font-semibold flex items-center justify-center gap-2 hover:bg-secondary/40 transition-all active:scale-[0.98]"
           >
             <IconArrowLeft size={16} />
             <span>Back to Scan Page</span>
